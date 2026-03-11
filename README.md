@@ -1,5 +1,4 @@
-# 🪙 GoldSilver Prophet
-
+# 🪙 GoldSilver-Forecast-ML-project
 An AI-powered web application that predicts **Gold and Silver prices** using **Linear Regression** and real-time market data from Yahoo Finance.
 
 The application allows users to select a metal and a future date to get a predicted price along with visual charts and statistical insights.
