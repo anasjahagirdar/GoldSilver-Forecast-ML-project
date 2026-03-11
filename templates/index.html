@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GoldSilver Prophet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    body {
+      min-height: 100vh;
+      background: #050508;
+      font-family: 'Inter', sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    .bg-animation {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse at 15% 40%, rgba(212,170,0,0.12) 0%, transparent 50%),
+                  radial-gradient(ellipse at 85% 60%, rgba(180,180,180,0.08) 0%, transparent 50%),
+                  radial-gradient(ellipse at 50% 100%, rgba(212,170,0,0.05) 0%, transparent 60%),
+                  #050508;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle linear infinite;
+    }
+
+    @keyframes twinkle {
+      0%,100%{opacity:0.1;} 50%{opacity:0.8;}
+    }
+
+    /* Layout */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(212,170,0,0.1);
+      border: 1px solid rgba(212,170,0,0.2);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #d4aa00;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(32px, 6vw, 58px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #f5c842 0%, #e8a020 40%, #fff 60%, #c0c0c0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .header p {
+      color: rgba(255,255,255,0.35);
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Main grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media(max-width:860px){
+      .main-grid{grid-template-columns:1fr;}
+    }
+
+    /* Card base */
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 32px;
+      backdrop-filter: blur(20px);
+    }
+
+    .card-title {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::after {
+      content:'';
+      flex:1;
+      height:1px;
+      background:rgba(255,255,255,0.06);
+    }
+
+    /* Metal selector */
+    .metal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .metal-tab {
+      padding: 18px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .metal-tab:hover {
+      border-color: rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .metal-tab.active-gold {
+      background: linear-gradient(135deg, rgba(245,200,66,0.15), rgba(232,160,32,0.08));
+      border-color: rgba(245,200,66,0.4);
+      box-shadow: 0 0 30px rgba(245,200,66,0.1), inset 0 1px 0 rgba(245,200,66,0.2);
+    }
+
+    .metal-tab.active-silver {
+      background: linear-gradient(135deg, rgba(220,220,220,0.12), rgba(160,160,160,0.06));
+      border-color: rgba(200,200,200,0.4);
+      box-shadow: 0 0 30px rgba(200,200,200,0.08), inset 0 1px 0 rgba(200,200,200,0.2);
+    }
+
+    .metal-icon { font-size: 28px; margin-bottom: 6px; }
+
+    .metal-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .metal-tab.active-gold .metal-name { color: #f5c842; }
+    .metal-tab.active-silver .metal-name { color: #d0d0d0; }
+    .metal-tab:not(.active-gold):not(.active-silver) .metal-name { color: rgba(255,255,255,0.4); }
+
+    .metal-ticker {
+      font-size: 10px;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    /* Date input */
+    .input-wrap {
+      margin-bottom: 24px;
+    }
+
+    .input-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .date-input {
+      width: 100%;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 16px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .date-input:focus {
+      border-color: rgba(245,200,66,0.4);
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 0 0 3px rgba(245,200,66,0.08);
+    }
+
+    .date-input::-webkit-calendar-picker-indicator {
+      filter: invert(0.5);
+      cursor: pointer;
+    }
+
+    /* Predict button */
+    .predict-btn {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .predict-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .predict-btn:hover::before { opacity: 1; }
+    .predict-btn:hover { transform: translateY(-2px); }
+    .predict-btn:active { transform: translateY(0); }
+    .predict-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .predict-btn.gold-btn {
+      background: linear-gradient(135deg, #f5c842, #c8860a);
+      color: #1a0e00;
+      box-shadow: 0 8px 32px rgba(245,200,66,0.3);
+    }
+
+    .predict-btn.silver-btn {
+      background: linear-gradient(135deg, #e0e0e0, #909090);
+      color: #1a1a1a;
+      box-shadow: 0 8px 32px rgba(192,192,192,0.25);
+    }
+
+    /* Loading */
+    .loading-bar {
+      height: 2px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+      margin-top: 16px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f5c842, #e8a020);
+      border-radius: 2px;
+      animation: loadBar 1.5s ease infinite;
+    }
+
+    @keyframes loadBar {
+      0%{width:0%;margin-left:0%;}
+      50%{width:60%;margin-left:20%;}
+      100%{width:0%;margin-left:100%;}
+    }
+
+    .loading-text {
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 2px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Result card */
+    .result-card {
+      display: none;
+      margin-top: 20px;
+      padding: 24px;
+      border-radius: 16px;
+      animation: fadeUp 0.5s ease;
+    }
+
+    .result-card.gold-result {
+      background: linear-gradient(135deg, rgba(245,200,66,0.08), rgba(232,160,32,0.03));
+      border: 1px solid rgba(245,200,66,0.2);
+    }
+
+    .result-card.silver-result {
+      background: linear-gradient(135deg, rgba(220,220,220,0.08), rgba(160,160,160,0.03));
+      border: 1px solid rgba(200,200,200,0.2);
+    }
+
+    @keyframes fadeUp {
+      from{opacity:0;transform:translateY(12px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .result-label-sm {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 4px;
+    }
+
+    .result-price {
+      font-family: 'Cinzel', serif;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .result-price.gold { color: #f5c842; }
+    .result-price.silver { color: #d0d0d0; }
+
+    .result-date-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+      margin-top: 4px;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-up { background: rgba(0,200,100,0.12); color: #00d46a; border: 1px solid rgba(0,200,100,0.2); }
+    .badge-down { background: rgba(255,60,60,0.12); color: #ff5555; border: 1px solid rgba(255,60,60,0.2); }
+
+    .result-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.06);
+      margin: 14px 0;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .result-row span:first-child { color: rgba(255,255,255,0.35); }
+    .result-row span:last-child { color: rgba(255,255,255,0.8); font-weight: 500; }
+
+    /* Error */
+    .error-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 18px;
+      background: rgba(255,60,60,0.08);
+      border: 1px solid rgba(255,60,60,0.2);
+      border-radius: 10px;
+      color: #ff6b6b;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* Charts panel */
+    .charts-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chart-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      display: none;
+      animation: fadeUp 0.6s ease;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .chart-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 1px;
+    }
+
+    .chart-subtitle {
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      margin-top: 2px;
+    }
+
+    .chart-tag {
+      font-size: 10px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .tag-gold { background: rgba(245,200,66,0.1); color: #f5c842; border: 1px solid rgba(245,200,66,0.2); }
+    .tag-silver { background: rgba(200,200,200,0.1); color: #d0d0d0; border: 1px solid rgba(200,200,200,0.2); }
+
+    canvas { max-height: 260px; }
+
+    /* Empty state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      text-align: center;
+      background: rgba(255,255,255,0.02);
+      border: 1px dashed rgba(255,255,255,0.07);
+      border-radius: 20px;
+    }
+
+    .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+    .empty-title { font-size: 15px; color: rgba(255,255,255,0.3); margin-bottom: 6px; }
+    .empty-sub { font-size: 12px; color: rgba(255,255,255,0.15); letter-spacing: 1px; }
+
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .stat-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .disclaimer {
+      text-align: center;
+      margin-top: 40px;
+      color: rgba(255,255,255,0.15);
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+<div class="bg-animation"></div>
+<div class="stars" id="stars"></div>
+
+<div class="page">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-badge">⚜️ &nbsp; AI Powered Prediction</div>
+    <h1>GoldSilver Prophet</h1>
+    <p>Linear Regression · Real-Time Data · INR Pricing</p>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+
+    <!-- Left: Control Panel -->
+    <div>
+      <div class="card">
+        <div class="card-title">Select Metal</div>
+
+        <div class="metal-tabs">
+          <div class="metal-tab active-gold" id="goldTab" onclick="selectMetal('gold')">
+            <div class="metal-icon">🥇</div>
+            <div class="metal-name">Gold</div>
+            <div class="metal-ticker">GC=F · MCX</div>
+          </div>
+          <div class="metal-tab" id="silverTab" onclick="selectMetal('silver')">
+            <div class="metal-icon">🥈</div>
+            <div class="metal-name">Silver</div>
+            <div class="metal-ticker">SI=F · MCX</div>
+          </div>
+        </div>
+
+        <div class="card-title">Prediction Date</div>
+
+        <div class="input-wrap">
+          <input type="date" class="date-input" id="dateInput" />
+        </div>
+
+        <button class="predict-btn gold-btn" id="predictBtn" onclick="predict()">
+          ✦ &nbsp; PROPHESY THE PRICE
+        </button>
+
+        <div class="loading-bar" id="loadingBar"><div class="loading-bar-fill"></div></div>
+        <div class="loading-text" id="loadingText">Fetching market data...</div>
+        <div class="error-box" id="errorBox"></div>
+
+        <!-- Result -->
+        <div class="result-card" id="resultCard">
+          <div class="result-top">
+            <div>
+              <div class="result-label-sm">Predicted Price</div>
+              <div class="result-price gold" id="resultPrice">₹0</div>
+              <div class="result-date-text" id="resultDateText"></div>
+            </div>
+            <div id="changeBadge"></div>
+          </div>
+          <div class="result-divider"></div>
+          <div class="result-row">
+            <span>Last Known Price</span>
+            <span id="lastPrice">—</span>
+          </div>
+          <div style="margin-top:8px" class="result-row">
+            <span>Data As Of</span>
+            <span id="dataDate">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Charts -->
+    <div class="charts-panel">
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">📈</div>
+        <div class="empty-title">Charts will appear here</div>
+        <div class="empty-sub">Select a metal and date, then click Prophesy</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row" id="statsRow">
+        <div class="stat-box">
+          <div class="stat-val" id="statR2">—</div>
+          <div class="stat-lbl">R² Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statTrend">—</div>
+          <div class="stat-lbl">Daily Trend</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statDays">—</div>
+          <div class="stat-lbl">Days Ahead</div>
+        </div>
+      </div>
+
+      <!-- Line Chart -->
+      <div class="chart-card" id="lineChartCard">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Price History + Regression Line</div>
+            <div class="chart-subtitle">1 Year of actual prices with linear trend</div>
+          </div>
+          <div class="chart-tag tag-gold" id="lineTag">GOLD</div>
+        </div>
+        <canvas id="lineChart"></canvas>
+      </div>
+
+      <!-- Scatter Chart -->
+      <div class="chart-card" id="scatterChartCard">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Scatter Plot · Days vs Price</div>
+            <div class="chart-subtitle">Each dot = one trading day · Line = model fit</div>
+          </div>
+          <div class="chart-tag tag-gold" id="scatterTag">GOLD</div>
+        </div>
+        <canvas id="scatterChart"></canvas>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="disclaimer">⚠️ For educational purposes only. Past trends do not guarantee future prices. Not financial advice.</div>
+</div>
+
+<script>
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*1.5+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${Math.random()*4+2}s;animation-delay:${Math.random()*5}s;`;
+    starsEl.appendChild(s);
+  }
+
+  let selectedMetal = 'gold';
+  let lineChartInst = null;
+  let scatterChartInst = null;
+
+  Chart.defaults.color = 'rgba(255,255,255,0.4)';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+  function selectMetal(metal) {
+    selectedMetal = metal;
+    document.getElementById('goldTab').className = 'metal-tab' + (metal==='gold'?' active-gold':'');
+    document.getElementById('silverTab').className = 'metal-tab' + (metal==='silver'?' active-silver':'');
+    document.getElementById('predictBtn').className = 'predict-btn ' + (metal==='gold'?'gold-btn':'silver-btn');
+    document.getElementById('resultCard').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'none';
+  }
+
+  async function predict() {
+    const date = document.getElementById('dateInput').value;
+    if(!date){ showError('Please select a date first!'); return; }
+
+    document.getElementById('loadingBar').style.display = 'block';
+    document.getElementById('loadingText').style.display = 'block';
+    document.getElementById('loadingText').textContent = 'Fetching market data...';
+    document.getElementById('resultCard').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('predictBtn').disabled = true;
+    document.getElementById('emptyState').style.display = 'none';
+
+    try {
+      const res = await fetch('/predict', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({metal: selectedMetal, date: date})
+      });
+      const data = await res.json();
+      if(data.error){ showError(data.error); return; }
+
+      // Result card
+      const isGold = selectedMetal === 'gold';
+      const rc = document.getElementById('resultCard');
+      rc.className = 'result-card ' + (isGold?'gold-result':'silver-result');
+      document.getElementById('resultPrice').className = 'result-price ' + selectedMetal;
+      document.getElementById('resultPrice').textContent = '₹' + data.predicted_price.toLocaleString('en-IN');
+      document.getElementById('resultDateText').textContent = new Date(date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+      document.getElementById('lastPrice').textContent = '₹' + data.last_price.toLocaleString('en-IN');
+      document.getElementById('dataDate').textContent = data.last_date;
+
+      const change = data.predicted_price - data.last_price;
+      const pct = ((change/data.last_price)*100).toFixed(2);
+      const up = change >= 0;
+      document.getElementById('changeBadge').innerHTML = `<span class="badge ${up?'badge-up':'badge-down'}">${up?'▲':'▼'} ${Math.abs(pct)}%</span>`;
+      rc.style.display = 'block';
+
+      // Stats
+      document.getElementById('statsRow').style.display = 'grid';
+      document.getElementById('statR2').textContent = data.r2_score;
+      document.getElementById('statTrend').textContent = (data.slope >= 0 ? '+' : '') + '₹' + Math.abs(data.slope).toLocaleString('en-IN') + '/day';
+      const daysAhead = Math.round((new Date(date) - new Date(data.last_date)) / (1000*60*60*24));
+      document.getElementById('statDays').textContent = daysAhead > 0 ? daysAhead + ' days' : 'Past date';
+
+      // Tags
+      const tag = isGold ? 'GOLD' : 'SILVER';
+      const tagClass = isGold ? 'tag-gold' : 'tag-silver';
+      document.getElementById('lineTag').textContent = tag;
+      document.getElementById('lineTag').className = 'chart-tag ' + tagClass;
+      document.getElementById('scatterTag').textContent = tag;
+      document.getElementById('scatterTag').className = 'chart-tag ' + tagClass;
+
+      drawCharts(data, isGold, date);
+
+    } catch(err){
+      showError('Something went wrong. Please try again.');
+    } finally {
+      document.getElementById('loadingBar').style.display = 'none';
+      document.getElementById('loadingText').style.display = 'none';
+      document.getElementById('predictBtn').disabled = false;
+    }
+  }
+
+  function drawCharts(data, isGold, targetDate) {
+    const color = isGold ? '#f5c842' : '#c0c0c0';
+    const colorFade = isGold ? 'rgba(245,200,66,0.15)' : 'rgba(192,192,192,0.12)';
+    const colorLine = isGold ? 'rgba(245,200,66,0.7)' : 'rgba(192,192,192,0.7)';
+
+    document.getElementById('lineChartCard').style.display = 'block';
+    document.getElementById('scatterChartCard').style.display = 'block';
+
+    // Destroy old charts
+    if(lineChartInst) lineChartInst.destroy();
+    if(scatterChartInst) scatterChartInst.destroy();
+
+    const labels = data.history_dates;
+    const actuals = data.history_prices;
+    const regression = data.regression_line;
+    const predPoint = { x: targetDate, y: data.predicted_price };
+
+    // LINE CHART
+    lineChartInst = new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Actual Price (₹)',
+            data: actuals,
+            borderColor: color,
+            backgroundColor: colorFade,
+            borderWidth: 2,
+            pointRadius: 0,
+            tension: 0.3,
+            fill: true,
+          },
+          {
+            label: 'Regression Line',
+            data: regression,
+            borderColor: 'rgba(255,255,255,0.35)',
+            borderWidth: 1.5,
+            borderDash: [6,4],
+            pointRadius: 0,
+            tension: 0,
+            fill: false,
+          },
+          {
+            label: 'Prediction',
+            data: [...new Array(labels.length).fill(null), data.predicted_price],
+            borderColor: '#ff6b6b',
+            backgroundColor: 'rgba(255,107,107,0.8)',
+            pointRadius: [0,0,0,0,0,0,0,0,0,0,8],
+            pointStyle: 'star',
+            showLine: false,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { boxWidth: 12, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => ctx.dataset.label + ': ₹' + (ctx.raw||0).toLocaleString('en-IN')
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { maxTicksLimit: 8, font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          y: {
+            ticks: {
+              font: { size: 10 },
+              callback: v => '₹' + (v/1000).toFixed(0) + 'K'
+            },
+            grid: { color: 'rgba(255,255,255,0.04)' }
+          }
+        }
+      }
+    });
+
+    // SCATTER CHART
+    const scatterData = data.scatter_points;
+    const regressionScatter = data.regression_scatter;
+
+    scatterChartInst = new Chart(document.getElementById('scatterChart'), {
+      type: 'scatter',
+      data: {
+        datasets: [
+          {
+            label: 'Trading Days',
+            data: scatterData,
+            backgroundColor: colorFade,
+            borderColor: color,
+            borderWidth: 1,
+            pointRadius: 4,
+          },
+          {
+            label: 'Regression Fit',
+            data: regressionScatter,
+            type: 'line',
+            borderColor: 'rgba(255,255,255,0.4)',
+            borderWidth: 2,
+            borderDash: [6,4],
+            pointRadius: 0,
+            fill: false,
+          },
+          {
+            label: 'Your Prediction',
+            data: [{ x: data.target_days, y: data.predicted_price }],
+            backgroundColor: 'rgba(255,107,107,0.8)',
+            borderColor: '#ff6b6b',
+            pointRadius: 10,
+            pointStyle: 'star',
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { boxWidth: 12, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => `Day ${ctx.raw.x}: ₹${(ctx.raw.y||0).toLocaleString('en-IN')}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Days from start', color: 'rgba(255,255,255,0.3)', font: { size: 11 } },
+            ticks: { font: { size: 10 } },
+            grid: { color: 'rgba(255,255,255,0.04)' }
+          },
+          y: {
+            ticks: {
+              font: { size: 10 },
+              callback: v => '₹' + (v/1000).toFixed(0) + 'K'
+            },
+            grid: { color: 'rgba(255,255,255,0.04)' }
+          }
+        }
+      }
+    });
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorBox');
+    el.textContent = '⚠️ ' + msg;
+    el.style.display = 'block';
+    document.getElementById('loadingBar').style.display = 'none';
+    document.getElementById('loadingText').style.display = 'none';
+    document.getElementById('predictBtn').disabled = false;
+    document.getElementById('emptyState').style.display = 'flex';
+  }
+</script>
+</body>
+</html>
